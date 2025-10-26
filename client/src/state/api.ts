@@ -55,6 +55,18 @@ export interface Task {
   authorUserId?: number;
   assignedUserId?: number;
 
+  // ADHD-specific fields
+  estimatedDuration?: number;
+  actualDuration?: number;
+  interestLevel?: number;
+  energyRequired?: "low" | "medium" | "high";
+  focusRequired?: "low" | "medium" | "high";
+  isBreakdownNeeded?: boolean;
+  parentTaskId?: number;
+  motivationThreshold?: number;
+  contextType?: string;
+  completionReward?: string;
+
   author?: User;
   assignee?: User;
   comments?: Comment[];
@@ -74,6 +86,79 @@ export interface Team {
   projectManagerUserId?: number;
 }
 
+// ADHD Companion Interfaces
+
+export interface MoodLog {
+  id: number;
+  userId: number;
+  moodScore: number;
+  energyLevel: number;
+  stressLevel?: number;
+  focusLevel?: number;
+  notes?: string;
+  timestamp: string;
+}
+
+export interface UserPersonalization {
+  id: number;
+  userId: number;
+  mbtiType?: string;
+  peakProductivityHours?: string;
+  isNightOwl: boolean;
+  isMorningPerson: boolean;
+  preferredTaskView?: string;
+  enableQuickCapture: boolean;
+  enableOverwhelmDetection: boolean;
+  enableBodyDoubling: boolean;
+  defaultPomodoroLength: number;
+  defaultBreakLength: number;
+  enableRewardSystem: boolean;
+  enableMotivationTracking: boolean;
+  reminderStyle?: string;
+  enableSoundReminders: boolean;
+  muteHoursStart?: number;
+  muteHoursEnd?: number;
+  workHoursStart?: number;
+  workHoursEnd?: number;
+  contextSwitchWarningTime: number;
+  enableWorkLifeBalance: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface FocusSession {
+  id: number;
+  userId: number;
+  startTime: string;
+  endTime?: string;
+  plannedDuration: number;
+  actualDuration?: number;
+  sessionType: string;
+  taskId?: number;
+  wasInterrupted: boolean;
+  distractions: number;
+  notes?: string;
+  productivityRating?: number;
+}
+
+export interface PrioritizedTask extends Task {
+  adhdScore: number;
+  scoreBreakdown: {
+    urgencyScore: number;
+    energyMatchScore: number;
+    interestScore: number;
+    dopamineScore: number;
+    timeAvailabilityScore: number;
+    momentumScore: number;
+  };
+  recommendation: string;
+  overwhelmAnalysis?: {
+    isOverwhelming: boolean;
+    reasons: string[];
+    suggestions: string[];
+  };
+}
+
 export const api = createApi({
   baseQuery: fetchBaseQuery({
     baseUrl: process.env.NEXT_PUBLIC_API_BASE_URL,
@@ -87,7 +172,7 @@ export const api = createApi({
     },
   }),
   reducerPath: "api",
-  tagTypes: ["Projects", "Tasks", "Users", "Teams"],
+  tagTypes: ["Projects", "Tasks", "Users", "Teams", "MoodLogs", "Personalization", "FocusSessions"],
   endpoints: (build) => ({
     getAuthUser: build.query({
       queryFn: async (_, _queryApi, _extraoptions, fetchWithBQ) => {
@@ -162,6 +247,151 @@ export const api = createApi({
     search: build.query<SearchResults, string>({
       query: (query) => `search?query=${query}`,
     }),
+
+    // ADHD Companion Endpoints
+
+    // Mood Tracking
+    getMoodLogs: build.query<MoodLog[], { userId: number; limit?: number }>({
+      query: ({ userId, limit }) =>
+        `mood/${userId}${limit ? `?limit=${limit}` : ""}`,
+      providesTags: ["MoodLogs"],
+    }),
+    createMoodLog: build.mutation<
+      MoodLog,
+      {
+        userId: number;
+        moodScore: number;
+        energyLevel: number;
+        stressLevel?: number;
+        focusLevel?: number;
+        notes?: string;
+      }
+    >({
+      query: (moodLog) => ({
+        url: "mood",
+        method: "POST",
+        body: moodLog,
+      }),
+      invalidatesTags: ["MoodLogs"],
+    }),
+    getMoodStats: build.query<any, { userId: number; days?: number }>({
+      query: ({ userId, days }) =>
+        `mood/${userId}/stats${days ? `?days=${days}` : ""}`,
+    }),
+
+    // Personalization
+    getPersonalization: build.query<UserPersonalization, number>({
+      query: (userId) => `personalization/${userId}`,
+      providesTags: ["Personalization"],
+    }),
+    updatePersonalization: build.mutation<
+      UserPersonalization,
+      { userId: number; data: Partial<UserPersonalization> }
+    >({
+      query: ({ userId, data }) => ({
+        url: `personalization/${userId}`,
+        method: "PUT",
+        body: data,
+      }),
+      invalidatesTags: ["Personalization"],
+    }),
+    getMBTIRecommendations: build.query<any, number>({
+      query: (userId) => `personalization/${userId}/mbti-recommendations`,
+    }),
+
+    // Focus Sessions
+    getFocusSessions: build.query<FocusSession[], { userId: number; limit?: number }>({
+      query: ({ userId, limit }) =>
+        `focus-sessions/${userId}${limit ? `?limit=${limit}` : ""}`,
+      providesTags: ["FocusSessions"],
+    }),
+    startFocusSession: build.mutation<
+      FocusSession,
+      {
+        userId: number;
+        plannedDuration: number;
+        sessionType: string;
+        taskId?: number;
+      }
+    >({
+      query: (session) => ({
+        url: "focus-sessions/start",
+        method: "POST",
+        body: session,
+      }),
+      invalidatesTags: ["FocusSessions"],
+    }),
+    endFocusSession: build.mutation<
+      FocusSession,
+      {
+        sessionId: number;
+        wasInterrupted?: boolean;
+        distractions?: number;
+        notes?: string;
+        productivityRating?: number;
+      }
+    >({
+      query: ({ sessionId, ...data }) => ({
+        url: `focus-sessions/${sessionId}/end`,
+        method: "PUT",
+        body: data,
+      }),
+      invalidatesTags: ["FocusSessions"],
+    }),
+    getActiveSession: build.query<{ active: boolean; session: FocusSession | null }, number>({
+      query: (userId) => `focus-sessions/${userId}/active`,
+      providesTags: ["FocusSessions"],
+    }),
+
+    // ADHD-Optimized Task Prioritization
+    getPrioritizedTasks: build.mutation<
+      { tasks: PrioritizedTask[]; userState: any; message: string },
+      {
+        userId: number;
+        moodScore?: number;
+        energyLevel?: number;
+        focusLevel?: number;
+      }
+    >({
+      query: ({ userId, ...body }) => ({
+        url: `tasks/user/${userId}/prioritized`,
+        method: "POST",
+        body,
+      }),
+    }),
+    getNextBestTask: build.query<
+      {
+        task: PrioritizedTask | null;
+        overwhelmAnalysis: any;
+        alternatives: PrioritizedTask[];
+        userState: any;
+      },
+      number
+    >({
+      query: (userId) => `tasks/user/${userId}/next-best`,
+    }),
+
+    // Task Engagement
+    trackTaskView: build.mutation<any, { userId: number; taskId: number }>({
+      query: (data) => ({
+        url: "task-engagement/view",
+        method: "POST",
+        body: data,
+      }),
+    }),
+    getDopamineForecast: build.query<any, { userId: number; taskId: number }>({
+      query: ({ userId, taskId }) =>
+        `task-engagement/${userId}/task/${taskId}/dopamine-forecast`,
+    }),
+
+    // Biorhythm
+    getBiorhythmPatterns: build.query<any, { userId: number; days?: number }>({
+      query: ({ userId, days }) =>
+        `biorhythm/${userId}/patterns${days ? `?days=${days}` : ""}`,
+    }),
+    getTimeBasedRecommendations: build.query<any, number>({
+      query: (userId) => `biorhythm/${userId}/recommendations`,
+    }),
   }),
 });
 
@@ -176,4 +406,21 @@ export const {
   useGetTeamsQuery,
   useGetTasksByUserQuery,
   useGetAuthUserQuery,
+  // ADHD Companion Hooks
+  useGetMoodLogsQuery,
+  useCreateMoodLogMutation,
+  useGetMoodStatsQuery,
+  useGetPersonalizationQuery,
+  useUpdatePersonalizationMutation,
+  useGetMBTIRecommendationsQuery,
+  useGetFocusSessionsQuery,
+  useStartFocusSessionMutation,
+  useEndFocusSessionMutation,
+  useGetActiveSessionQuery,
+  useGetPrioritizedTasksMutation,
+  useGetNextBestTaskQuery,
+  useTrackTaskViewMutation,
+  useGetDopamineForecastQuery,
+  useGetBiorhythmPatternsQuery,
+  useGetTimeBasedRecommendationsQuery,
 } = api;

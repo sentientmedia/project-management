@@ -1,9 +1,46 @@
-# Build a Complete Project Management Dashboard
+# ADHD Companion App - Neurodivergent-Friendly Task Management
 
 [![Tutorial Video](https://img.youtube.com/vi/KAV8vo7hGAo/0.jpg)](https://www.youtube.com/watch?v=KAV8vo7hGAo)
 
-This repository hosts the code for a comprehensive tutorial on building a Project Management Dashboard using Next.js, Node.js, and AWS services.
-Follow the [video tutorial on YouTube](https://www.youtube.com/watch?v=KAV8vo7hGAo) for detailed setup, configuration, and deployment instructions.
+This repository has been transformed from a traditional project management dashboard into an **ADHD Companion App** designed specifically for neurodivergent users. It helps prioritize work and personal tasks using ADHD-friendly approaches, personalization factors, and intelligent task prioritization.
+
+## 🎯 What Makes This Different?
+
+Unlike traditional task managers that focus solely on urgency and deadlines, this app understands ADHD challenges:
+
+- **Energy-Aware Prioritization** - Suggests tasks based on your current energy level
+- **Dopamine Forecasting** - Predicts which tasks will feel rewarding
+- **Overwhelm Detection** - Automatically identifies tasks that need breaking down
+- **Biorhythm Tracking** - Learns your peak productivity hours
+- **Interest-Based Ranking** - Factors in intrinsic motivation, not just deadlines
+- **Focus Session Management** - ADHD-friendly Pomodoro with flexible intervals
+- **Mood & Energy Tracking** - Correlates productivity with mental state
+- **Myers-Briggs Personalization** - Adapts interface to your personality type
+
+📖 **[Read the complete ADHD Transformation Guide](ADHD_TRANSFORMATION_GUIDE.md)**
+
+---
+
+## ✨ New ADHD Features
+
+### Backend (Completed)
+- ✅ 5 new database models (UserPersonalization, MoodLog, FocusSession, TaskEngagement, BiorhythmData)
+- ✅ 30+ new API endpoints
+- ✅ Intelligent ADHD-optimized task prioritization engine
+- ✅ Dopamine forecasting algorithm
+- ✅ Overwhelm detection system
+- ✅ Biorhythm pattern recognition
+- ✅ Myers-Briggs based personalization
+
+### Frontend (Ready for Development)
+- 🚧 Quick capture component
+- 🚧 Mood & energy tracker UI
+- 🚧 Focus timer with ADHD-friendly intervals
+- 🚧 ADHD-optimized task card with visual indicators
+- 🚧 "Next Best Task" recommendation widget
+- 🚧 Biorhythm visualization dashboard
+
+---
 
 ## Join Our Community
 
@@ -31,28 +68,59 @@ Ensure you have these tools installed:
 ### Installation Steps
 
 1. Clone the repository:
-   `git clone [git url]`
-   `cd project-management`
+   ```bash
+   git clone [git url]
+   cd project-management
+   ```
 
 2. Install dependencies in both client and server:
-   `cd client`
-   `npm i`
-   `cd ..`
-   `cd server`
-   `npm i`
+   ```bash
+   cd client
+   npm i
+   cd ../server
+   npm i
+   ```
 
 3. Set up the database:
-   `npx prisma generate`
-   `npx prisma migrate dev --name init`
-   `npm run seed`
+   ```bash
+   # Generate Prisma client
+   npx prisma generate
+
+   # Run migrations (includes ADHD features)
+   npx prisma migrate dev --name init
+
+   # Seed database
+   npm run seed
+   ```
 
 4. Configure environment variables:
+   - `.env` for server settings (PORT, DATABASE_URL)
+   - `.env.local` for client settings (NEXT_PUBLIC_API_BASE_URL)
 
-- `.env` for server settings (PORT, DATABASE_URL)
-- `.env.local` for client settings (NEXT_PUBLIC_API_BASE_URL)
+5. Run the project:
+   ```bash
+   # In server directory
+   npm run dev
 
-5. Run the project
-   `npm run dev`
+   # In client directory (separate terminal)
+   npm run dev
+   ```
+
+### ADHD Features Setup
+
+After basic installation, the ADHD features are automatically available via the new API endpoints:
+
+```
+/mood                  - Mood tracking endpoints
+/personalization       - User preferences and MBTI settings
+/focus-sessions        - Focus timer/Pomodoro tracking
+/task-engagement       - Task interaction analytics
+/biorhythm             - Energy pattern tracking
+/tasks/.../prioritized - ADHD-optimized task prioritization
+/tasks/.../next-best   - Get recommended task
+```
+
+See [ADHD_TRANSFORMATION_GUIDE.md](ADHD_TRANSFORMATION_GUIDE.md) for detailed API documentation and usage examples.
 
 ## Additional Resources
 

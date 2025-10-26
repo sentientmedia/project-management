@@ -10,6 +10,12 @@ import taskRoutes from "./routes/taskRoutes";
 import searchRoutes from "./routes/searchRoutes";
 import userRoutes from "./routes/userRoutes";
 import teamRoutes from "./routes/teamRoutes";
+/* ADHD COMPANION ROUTES */
+import moodRoutes from "./routes/moodRoutes";
+import personalizationRoutes from "./routes/personalizationRoutes";
+import focusSessionRoutes from "./routes/focusSessionRoutes";
+import taskEngagementRoutes from "./routes/taskEngagementRoutes";
+import biorhythmRoutes from "./routes/biorhythmRoutes";
 
 /* CONFIGURATIONS */
 dotenv.config();
@@ -32,6 +38,12 @@ app.use("/tasks", taskRoutes);
 app.use("/search", searchRoutes);
 app.use("/users", userRoutes);
 app.use("/teams", teamRoutes);
+/* ADHD COMPANION ROUTES */
+app.use("/mood", moodRoutes);
+app.use("/personalization", personalizationRoutes);
+app.use("/focus-sessions", focusSessionRoutes);
+app.use("/task-engagement", taskEngagementRoutes);
+app.use("/biorhythm", biorhythmRoutes);
 
 /* SERVER */
 const port = Number(process.env.PORT) || 3000;
